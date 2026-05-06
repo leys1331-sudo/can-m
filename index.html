@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ayşe <3 App 💖</title>
+
+<style>
+body{
+margin:0;
+font-family:sans-serif;
+background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+text-align:center;
+}
+
+button{
+padding:15px 25px;
+font-size:18px;
+margin:10px;
+border:none;
+border-radius:15px;
+background:white;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+
+.kalp{
+font-size:40px;
+animation:float 1.5s infinite;
+}
+
+@keyframes float{
+0%{transform:translateY(0);}
+50%{transform:translateY(-15px);}
+100%{transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- 💖 AÇILIŞ -->
+<div id="splash" style="
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+font-size:40px;
+z-index:9999;
+">
+<div class="kalp">💖</div>
+<div>Ayşe</div>
+<div class="kalp">💖</div>
+</div>
+
+<!-- 📱 MENÜ -->
+<div id="menu" style="display:none; padding-top:80px;">
+<h2>Ne yapmak istiyorsun? 💖</h2>
+
+<button onclick="modSec('soru')">❓ Sorular</button><br>
+<button onclick="modSec('oyun')">🎮 Ayşe’yi Bul</button>
+</div>
+
+<!-- 📱 OYUN ALANI -->
+<div id="icerik" style="display:none;">
+
+<h2 id="baslik"></h2>
+
+<!-- ❓ SORU -->
+<div id="soruAlani">
+<p id="soru"></p>
+<input id="cevap">
+<button onclick="gonder()">Gönder</button>
+</div>
+
+<p>🪙 Jeton: <span id="jeton">0</span></p>
+
+<div id="oyun"></div>
+
+</div>
+
+<!-- 💌 FINAL -->
+<div id="final" style="
+display:none;
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:pink;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+font-size:22px;
+z-index:9999;
+">
+<h1>💖 Teşekkür ederim 💖</h1>
+<p>Seni seviyorum ❤️</p>
+</div>
+
+<script>
+
+/* 💖 AÇILIŞ */
+setTimeout(()=>{
+document.getElementById("splash").style.display="none";
+document.getElementById("menu").style.display="block";
+},2000);
+
+/* 🪙 JETON */
+let jeton = Number(localStorage.getItem("jeton")) || 0;
+document.getElementById("jeton").innerText = jeton;
+
+/* ❓ SORULAR */
+let sorular = [
+"Beni seviyor musun? ❤️",
+"Bugün nasılsın? 😊",
+"Beni düşündün mü? 💭"
+];
+
+let index = 0;
+
+/* 🎮 LEVEL */
+let level = Number(localStorage.getItem("level")) || 1;
+
+/* ⏱️ TIMER */
+let sure = 30;
+let zaman;
+
+/* 📱 MENÜ */
+function modSec(mod){
+
+document.getElementById("menu").style.display="none";
+document.getElementById("icerik").style.display="block";
+
+if(mod === "soru"){
+document.getElementById("soruAlani").style.display="block";
+document.getElementById("oyun").innerHTML="";
+soruGoster();
+}
+
+if(mod === "oyun"){
+document.getElementById("soruAlani").style.display="none";
+oyunBaslat();
+}
+
+}
+
+/* ❓ SORU */
+function soruGoster(){
+document.getElementById("soru").innerText = sorular[index] || "Bitti 💖";
+}
+
+function gonder(){
+
+jeton++;
+localStorage.setItem("jeton",jeton);
+document.getElementById("jeton").innerText = jeton;
+
+index++;
+soruGoster();
+
+}
+
+/* 🎮 OYUN */
+function oyunBaslat(){
+
+sure = 30;
+
+zaman = setInterval(()=>{
+sure--;
+document.getElementById("baslik").innerText =
+"Ayşe’yi Bul 💖 ("+sure+"s)";
+
+if(sure <= 0){
+clearInterval(zaman);
+finalAc();
+}
+},1000);
+
+let sayi = level === 1 ? 6 : level === 2 ? 9 : 12;
+
+oyunOlustur(sayi);
+
+}
+
+/* 👧 OYUN */
+function oyunOlustur(sayi){
+
+let oyun = document.getElementById("oyun");
+oyun.innerHTML="";
+
+let dogru = Math.floor(Math.random()*sayi);
+
+for(let i=0;i<sayi;i++){
+
+let b = document.createElement("button");
+b.innerText="❓";
+
+b.onclick=function(){
+
+if(i === dogru){
+
+b.innerText="👧 Ayşe";
+
+jeton++;
+localStorage.setItem("jeton",jeton);
+document.getElementById("jeton").innerText=jeton;
+
+setTimeout(()=>{
+
+if(level < 3){
+level++;
+localStorage.setItem("level",level);
+oyunBaslat();
+}else{
+finalAc();
+}
+
+},800);
+
+}else{
+b.innerText="❌";
+}
+
+};
+
+oyun.appendChild(b);
+
+}
+
+}
+
+/* 💌 FINAL */
+function finalAc(){
+document.getElementById("final").style.display="flex";
+}
+
+</script>
+
+</body>
+</html>
